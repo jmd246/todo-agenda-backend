@@ -1,0 +1,29 @@
+# Maven build output
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Java
+*.class
+*.log
+*.jar
+*.war
+
+# VSCode clutter
+.vscode/
+*.code-workspace
+.history/
+
+# Other IDE/OS/env
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+.factorypath
+.DS_Store
+Thumbs.db
+.env
+.env.*
+*.local
+application-local.yml
+application-local.properties

@@ -1,0 +1,49 @@
+spring:
+  application:
+    name: todo-agenda
+
+  # H2 local dev database (in-memory). Change to a file/real DB later if needed.
+  datasource:
+    url: jdbc:h2:mem:todoagenda;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+
+  jpa:
+    hibernate:
+      ddl-auto: update # dev-friendly; auto-updates schema to match entities
+    show-sql: true     # logs SQL so you can see what JPA is doing
+
+  # H2 console for debugging: http://localhost:8080/h2-console
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  # Email reminder config (replace with your provider/credentials when ready)
+  mail:
+    host: smtp.example.com
+    port: 587
+    username: your-email@example.com
+    password: your-app-password
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+server:
+  port: 8080 # REST API port
+
+# App-specific flags you can read in reminder code later
+app:
+  reminders:
+    polling:
+      interval-ms: 1800000 # 30 minutes between scheduler runs
+    cooldown:
+      seconds: 3600 # 1 hour minimum time between reminders for same todo
+    email:
+      enabled: false # enable after mail config is real
+    push:
+      enabled: false # enable after choosing/configuring push provider
