@@ -28,6 +28,8 @@ public class Todo {
 
     @Column(name = "created_date", nullable = false, updatable = false)
     private LocalDateTime createdDate;
+     @Column(name = "completed_date", nullable = false, updatable = false)
+    private LocalDateTime completedDate;
 
     @Column(name = "due_date")
     private LocalDateTime dueDate;
@@ -78,6 +80,8 @@ public class Todo {
 
     public void setCompleted(boolean completed) {
         this.completed = completed;
+        if (completed) completedDate = LocalDateTime.now();
+        else completedDate = null;
     }
 
     public LocalDateTime getCreatedDate() {
@@ -102,5 +106,11 @@ public class Todo {
 
     public void setLastReminderSent(LocalDateTime lastReminderSent) {
         this.lastReminderSent = lastReminderSent;
+    }
+    public LocalDateTime getCompletedDate() {
+        return completedDate;
+    }
+    public void setCompletedDate(LocalDateTime completedDate) {
+        this.completedDate = completedDate;
     }
 }

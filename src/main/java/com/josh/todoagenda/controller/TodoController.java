@@ -3,7 +3,6 @@ package com.josh.todoagenda.controller;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.josh.todoagenda.domain.Todo;
-import com.josh.todoagenda.repository.TodoRepository;
+import com.josh.todoagenda.service.TodoService;
 
 @RestController
 @RequestMapping("/api/todos")
@@ -25,22 +24,22 @@ public class TodoController {
 
 
 
-    private final TodoRepository todoRepository;
+    private final TodoService todoService;
     //constructor injection right here baby
-    public TodoController(TodoRepository todoRepository) {
-        this.todoRepository = todoRepository;
+    public TodoController(TodoService todoService) {
+        this.todoService = todoService;
     }
 
     // GET /api/todos - Get all todos
     @GetMapping
-    public List<Todo> getAllTodos() {
-        return todoRepository.findAll().stream().collect(Collectors.toList());
+    public ResponseEntity<List<Todo>> getAllTodos() {
+        return ResponseEntity.ok(todoService.findAll().get());
     }
 
     // GET /api/todos/{id} - Get todo by ID
     @GetMapping("/{id}")
     public ResponseEntity<Todo> getTodoById(@PathVariable Long id) {
-        Optional<Todo> todo = todoRepository.findById(id);
+        Optional<Todo> todo = todoService.findById(id);
         return todo.map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
@@ -55,13 +54,13 @@ public class TodoController {
         if (todo.getCreatedDate() == null) {
             todo.setCreatedDate(LocalDateTime.now());
         }
-        return todoRepository.save(todo);
+        return todoService.create(todo).get();
     }
 
     // PUT /api/todos/{id} - Update a todo
     @PutMapping("/{id}")
     public ResponseEntity<Todo> updateTodo(@PathVariable Long id, @RequestBody Todo todoDetails) {
-        Optional<Todo> existingTodo = todoRepository.findById(id);
+        Optional<Todo> existingTodo = todoService.findById(id);
 
         if (existingTodo.isPresent()) {
             Todo todo = existingTodo.get();
@@ -69,7 +68,7 @@ public class TodoController {
             todo.setDescription(todoDetails.getDescription());
             todo.setCompleted(todoDetails.isCompleted());
             todo.setDueDate(todoDetails.getDueDate());
-            Todo updatedTodo = todoRepository.save(todo);
+            Todo updatedTodo = todoService.create(todo).get();
             return ResponseEntity.ok(updatedTodo);
         } else {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
@@ -79,9 +78,9 @@ public class TodoController {
     // DELETE /api/todos/{id} - Delete a todo
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTodo(@PathVariable Long id) {
-        Optional<Todo> todo = todoRepository.findById(id);
+        Optional<Todo> todo = todoService.findById(id);
         if (todo.isPresent()) {
-            todoRepository.deleteById(id);
+            todoService.deleteById(id);
             return ResponseEntity.ok().build();
         } else {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
@@ -91,12 +90,12 @@ public class TodoController {
     // GET /api/todos/completed - Get completed todos
     @GetMapping("/completed")
     public List<Todo> getCompletedTodos() {
-        return todoRepository.findByCompletedIsTrue().stream().collect(Collectors.toList());
+        return todoService.findByCompleted(true).get();
     }
 
     // GET /api/todos/active - Get active (incomplete) todos
     @GetMapping("/active")
     public List<Todo> getActiveTodos() {
-        return todoRepository.findByCompletedIsFalse().stream().collect(Collectors.toList());
+        return todoService.findByCompleted(false).get();
     }
 }
